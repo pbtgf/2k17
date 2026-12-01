@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ВКонтакте · Моя страница</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Press+Start+2P&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vk-blue: #4a76a8;
+    --vk-dark: #2a4a6b;
+    --neon-pink: #ff2d95;
+    --neon-purple: #b829dd;
+    --neon-blue: #00d9ff;
+    --bg-dark: #0a0a0f;
+    --panel: #1a1a24;
+    --text: #e0e0e0;
+    --text-dim: #8a8a9a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'PT Sans', sans-serif;
+    background: radial-gradient(ellipse at 30% 20%, rgba(45,58,42,0.5), transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(26,35,24,0.7), transparent 55%), var(--bg-dark);
+    color: var(--text); min-height: 100vh; overflow-x: hidden; position: relative;
+  }
+  body::before { content:''; position:fixed; inset:0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px);
+    pointer-events:none; z-index:1000; animation: flicker 0.15s infinite; }
+  body::after { content:''; position:fixed; inset:0;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.2  0 0 0 0 0.5  0 0 0 0.25 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    pointer-events:none; z-index:999; opacity:0.4; mix-blend-mode:overlay; }
+  @keyframes flicker { 0%,100%{opacity:1} 50%{opacity:0.97} }
+  @keyframes neonPulse { 0%,100%{text-shadow:0 0 10px var(--neon-pink),0 0 20px var(--neon-pink),0 0 40px var(--neon-purple)} 50%{text-shadow:0 0 5px var(--neon-pink),0 0 10px var(--neon-pink),0 0 20px var(--neon-purple)} }
+  @keyframes scrollText { 0%{transform:translateX(100%)} 100%{transform:translateX(-100%)} }
+  @keyframes shine { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+  .vk-header { background: linear-gradient(90deg, var(--vk-blue), var(--vk-dark)); padding:8px 20px;
+    display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 10px rgba(0,0,0,0.5); position:sticky; top:0; z-index:100; }
+  .vk-logo { font-weight:700; font-size:20px; color:white; letter-spacing:1px; }
+  .vk-search { flex:1; max-width:400px; margin:0 20px; background:rgba(255,255,255,0.15); border:none; padding:6px 12px; border-radius:3px; color:white; font-family:inherit; }
+  .vk-search::placeholder { color:rgba(255,255,255,0.6); }
+  .vk-nav { display:flex; gap:15px; font-size:13px; color:rgba(255,255,255,0.9); }
+  .vk-nav span { cursor:pointer; transition:color 0.2s; }
+  .vk-nav span:hover { color:var(--neon-pink); }
+
+  .ticker { background:#000; border-top:1px solid var(--neon-pink); border-bottom:1px solid var(--neon-pink); padding:6px 0; overflow:hidden; white-space:nowrap; }
+  .ticker-content { display:inline-block; animation:scrollText 30s linear infinite; color:var(--neon-pink); font-family:'Press Start 2P',monospace; font-size:10px; letter-spacing:2px; }
+
+  .main { max-width:1200px; margin:20px auto; padding:0 20px 90px; display:grid; grid-template-columns:250px 1fr 300px; gap:20px; }
+  .panel { background:var(--panel); border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:15px; margin-bottom:15px; position:relative; }
+  .panel::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--neon-pink),var(--neon-purple),var(--neon-blue)); opacity:0.7; }
+  .panel-title { font-size:13px; font-weight:700; color:var(--vk-blue); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.1); }
+
+  .profile { text-align:center; }
+  .avatar { width:150px; height:150px; margin:0 auto 12px; border-radius:50%;
+    background:#222 url('img/avatar/danil.jpg') center/cover no-repeat;   /* ← АВАТАРКА ПРОФИЛЯ */
+    border:3px solid var(--neon-pink); box-shadow:0 0 20px rgba(255,45,149,0.5);
+    position:relative; overflow:hidden; cursor:pointer; transition:transform 0.3s; }
+  .avatar:hover { transform:scale(1.05) rotate(2deg); }
+  .avatar::after { content:''; position:absolute; inset:0; background:linear-gradient(45deg,transparent 30%,rgba(255,255,255,0.3) 50%,transparent 70%); animation:shine 3s infinite; }
+  .profile-name { font-size:18px; font-weight:700; margin-bottom:4px; }
+  .profile-status { font-family:'Caveat',cursive; font-size:16px; color:var(--neon-pink); font-style:italic; margin-bottom:10px; animation:neonPulse 2s infinite; }
+  .profile-info { font-size:12px; color:var(--text-dim); line-height:1.6; }
+  .profile-info b { color:var(--text); }
+
+  .friends-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .friend { text-align:center; cursor:pointer; transition:transform 0.2s; }
+  .friend:hover { transform:scale(1.1); }
+  .friend-avatar { width:50px; height:50px; border-radius:50%; margin:0 auto 4px; border:2px solid rgba(255,255,255,0.2); background:#222 center/cover no-repeat; }
+  .friend-name { font-size:10px; color:var(--text-dim); }
+
+  .group { padding:8px; margin-bottom:6px; background:rgba(255,255,255,0.05); border-radius:3px; cursor:pointer; font-size:12px; transition:all 0.2s; border-left:3px solid var(--neon-purple); }
+  .group:hover { background:rgba(184,41,221,0.15); border-left-color:var(--neon-pink); transform:translateX(4px); }
+  .group-name { font-weight:700; color:var(--text); }
+  .group-members { font-size:10px; color:var(--text-dim); }
+
+  .wall-post { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:15px; margin-bottom:15px; cursor:pointer; transition:all 0.3s; }
+  .wall-post:hover { border-color:var(--neon-pink); box-shadow:0 0 15px rgba(255,45,149,0.3); transform:translateY(-2px); }
+  .post-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .post-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; background:linear-gradient(135deg,var(--neon-purple),var(--neon-blue)); flex-shrink:0; }
+  .post-author { font-weight:700; font-size:13px; }
+  .post-time { font-size:11px; color:var(--text-dim); }
+  .post-content { font-size:14px; line-height:1.5; margin-bottom:10px; }
+  /* КАРТИНКА В ПОСТЕ + подпись поверх (эстетика 2к17) */
+  .post-image { width:100%; height:200px; border-radius:4px; margin-bottom:10px; position:relative; overflow:hidden; background:#111; }
+  .post-image img { width:100%; height:100%; object-fit:cover; display:block; filter:saturate(1.1) contrast(1.05) brightness(0.85); }
+  .post-image::before { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,45,149,0.15), rgba(26,10,46,0.55)); z-index:1; }
+  .post-image .overlay-text { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px; font-family:'Caveat',cursive; font-size:22px; color:var(--neon-pink); text-shadow:0 2px 8px #000; }
+  .post-actions { display:flex; gap:15px; font-size:12px; color:var(--text-dim); }
+  .post-actions span { cursor:pointer; transition:color 0.2s; }
+  .post-actions span:hover { color:var(--neon-pink); }
+
+  .track { display:flex; align-items:center; gap:10px; padding:8px; margin-bottom:6px; background:rgba(255,255,255,0.03); border-radius:3px; cursor:pointer; transition:all 0.2s; }
+  .track:hover { background:rgba(255,45,149,0.15); transform:translateX(4px); }
+  .track.playing { background:rgba(255,45,149,0.2); border-left:3px solid var(--neon-pink); }
+  .track-play { width:30px; height:30px; border-radius:50%; background:var(--neon-pink); display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; color:#000; }
+  .track-info { flex:1; min-width:0; }
+  .track-name { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .track-artist { font-size:11px; color:var(--text-dim); }
+  .track-duration { font-size:11px; color:var(--text-dim); }
+
+  .player { position:fixed; bottom:0; left:0; right:0; background:rgba(10,10,15,0.95); backdrop-filter:blur(10px); border-top:2px solid var(--neon-pink); padding:10px 20px; display:flex; align-items:center; gap:15px; z-index:200; box-shadow:0 -5px 20px rgba(255,45,149,0.3); }
+  .player-info { flex:1; min-width:120px; }
+  .player-track { font-weight:700; font-size:14px; color:var(--neon-pink); }
+  .player-artist { font-size:12px; color:var(--text-dim); }
+  .player-controls { display:flex; gap:12px; font-size:20px; }
+  .player-controls span { cursor:pointer; transition:color 0.2s; }
+  .player-controls span:hover { color:var(--neon-pink); }
+  .player-bar { flex:2; height:6px; background:rgba(255,255,255,0.12); border-radius:3px; overflow:hidden; cursor:pointer; position:relative; }
+  .player-progress { height:100%; background:linear-gradient(90deg,var(--neon-pink),var(--neon-purple)); width:0%; }
+  .player-time { font-size:11px; color:var(--text-dim); min-width:90px; text-align:right; }
+
+  .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:500; justify-content:center; align-items:center; padding:20px; }
+  .modal.active { display:flex; }
+  .modal-content { background:var(--panel); border:2px solid var(--neon-pink); border-radius:8px; padding:30px; max-width:600px; width:100%; max-height:80vh; overflow-y:auto; position:relative; box-shadow:0 0 40px rgba(255,45,149,0.5); }
+  .modal-close { position:absolute; top:10px; right:15px; font-size:24px; cursor:pointer; color:var(--text-dim); }
+  .modal-close:hover { color:var(--neon-pink); }
+  .modal h2 { font-family:'Press Start 2P',monospace; font-size:15px; color:var(--neon-pink); margin-bottom:15px; }
+  .modal p { font-size:14px; line-height:1.6; margin-bottom:12px; }
+  .modal .tag { display:inline-block; background:rgba(255,45,149,0.2); color:var(--neon-pink); padding:3px 8px; border-radius:3px; font-size:11px; margin-right:5px; margin-bottom:5px; }
+
+  @media (max-width:1000px){ .main{grid-template-columns:1fr} .friends-grid{grid-template-columns:repeat(6,1fr)} }
+  @media (max-width:600px){ .vk-nav{display:none} .friends-grid{grid-template-columns:repeat(4,1fr)} .player{flex-wrap:wrap} .player-bar{order:3;flex-basis:100%} .player-time{display:none} }
+</style>
+</head>
+<body>
+
+<div class="vk-header">
+  <div class="vk-logo">ВКонтакте</div>
+  <input type="text" class="vk-search" placeholder="Поиск" value="versus battle 2017">
+  <div class="vk-nav">
+    <span>Моя страница</span><span>Новости</span><span>Сообщения <b style="color:var(--neon-pink)">3</b></span><span>Друзья</span>
+  </div>
+</div>
+
+<div class="ticker"><div class="ticker-content">★ OXXXYMIRON VS ГНОЙНЫЙ — СМОТРЕЛИ ВСЕ ★ PUBG ВЫШЕЛ — СПИМ МАЛО ★ СКРИПТОНИТ — ВЕЧЕРИНКА ★ РИВЕРДЕЙЛ — НОВЫЙ СЕЗОН ★ FACE — БУРГЕР ★ MIYAGI & ЭНДШПИЛЬ — I GOT LOVE ★ BADCOMEDIAN — НОВЫЙ ОБЗОР ★ КЛИККЛАК — СЛАВА КПСС ★</div></div>
+
+<div class="main">
+  <aside>
+    <div class="panel profile">
+      <div class="avatar" onclick="openModal('avatar')"></div>
+      <div class="profile-name">Данил Тверской</div>
+      <div class="profile-status">«моя юность горит синим пламенем»</div>
+      <div class="profile-info"><b>Город:</b> Тверь<br><b>Школа:</b> №12, 9 класс<br><b>Статус:</b> в сети<br><b>День рождения:</b> 17 марта</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Друзья · 666</div>
+      <div class="friends-grid">
+        <div class="friend" onclick="openModal('friend1')"><div class="friend-avatar" style="background-image:url('img/friends/max.jpg')"></div><div class="friend-name">Макс</div></div>
+        <div class="friend" onclick="openModal('friend2')"><div class="friend-avatar" style="background-image:url('img/friends/katya.jpg')"></div><div class="friend-name">Катя</div></div>
+        <div class="friend" onclick="openModal('friend3')"><div class="friend-avatar" style="background-image:url('img/friends/dimon.jpg')"></div><div class="friend-name">Димон</div></div>
+        <div class="friend" onclick="openModal('friend4')"><div class="friend-avatar" style="background-image:url('img/friends/leha.jpg')"></div><div class="friend-name">Лёха</div></div>
+        <div class="friend" onclick="openModal('friend5')"><div class="friend-avatar" style="background-image:url('img/friends/nastya.jpg')"></div><div class="friend-name">Настя</div></div>
+        <div class="friend" onclick="openModal('friend6')"><div class="friend-avatar" style="background-image:url('img/friends/sanya.jpg')"></div><div class="friend-name">Саня</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Группы · 43</div>
+      <div class="group" onclick="openModal('group1')"><div class="group-name">MDK</div><div class="group-members">8.2M подписчиков</div></div>
+      <div class="group" onclick="openModal('group2')"><div class="group-name">Орлёнок</div><div class="group-members">5.1M подписчиков</div></div>
+      <div class="group" onclick="openModal('group3')"><div class="group-name">2к17 эстетика</div><div class="group-members">342K подписчиков</div></div>
+      <div class="group" onclick="openModal('group4')"><div class="group-name">Рэп цитаты</div><div class="group-members">1.8M подписчиков</div></div>
+      <div class="group" onclick="openModal('group5')"><div class="group-name">PUBG Мемы</div><div class="group-members">890K подписчиков</div></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="panel"><div class="panel-title">Что у вас нового?</div>
+      <textarea style="width:100%;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:var(--text);padding:10px;border-radius:3px;font-family:inherit;resize:vertical;min-height:60px" placeholder="Поделитесь новостью..."></textarea></div>
+
+    <div class="wall-post" onclick="openModal('post1')">
+      <div class="post-header"><div class="post-avatar">🎤</div><div><div class="post-author">Versus Battle</div><div class="post-time">2 часа назад</div></div></div>
+      <div class="post-content"><b>OXXXYMIRON vs ГНОЙНЫЙ</b> — это было легендарно. 3 раунда чистой боли. Кто смотрел — ставьте ❤️</div>
+      <div class="post-image"><img src="img/posts/versus.jpg" alt=""><span class="overlay-text">«ТЫ ПРОИГРАЛ, МИРОН»<br>— ГНОЙНЫЙ, 2017</span></div>
+      <div class="post-actions"><span>❤️ 47K</span><span>💬 12K</span><span>🔁 8.3K</span></div>
+    </div>
+
+    <div class="wall-post" onclick="openModal('post2')">
+      <div class="post-header"><div class="post-avatar">🎮</div><div><div class="post-author">Димон</div><div class="post-time">5 часов назад</div></div></div>
+      <div class="post-content">Братаны, кто в PUBG? Топ-1 с 12 киллами, это имба! 🔥🔥🔥</div>
+      <div class="post-image"><img src="img/posts/pubg.jpg" alt=""><span class="overlay-text">WINNER WINNER<br>CHICKEN DINNER</span></div>
+      <div class="post-actions"><span>❤️ 23</span><span>💬 8</span><span>🔁 2</span></div>
+    </div>
+
+    <div class="wall-post" onclick="openModal('post3')">
+      <div class="post-header"><div class="post-avatar">🎬</div><div><div class="post-author">BadComedian</div><div class="post-time">вчера</div></div></div>
+      <div class="post-content">Новый обзор на "Последний богатырь". Это... это нечто.</div>
+      <div class="post-image"><img src="img/posts/badcomedian.jpg" alt=""><span class="overlay-text">«ЭТОТ ФИЛЬМ —<br>ПРЕСТУПЛЕНИЕ»</span></div>
+      <div class="post-actions"><span>❤️ 156K</span><span>💬 34K</span><span>🔁 21K</span></div>
+    </div>
+
+    <div class="wall-post" onclick="openModal('post4')">
+      <div class="post-header"><div class="post-avatar">🖤</div><div><div class="post-author">Катя</div><div class="post-time">вчера</div></div></div>
+      <div class="post-content">там где нас нет горит невиданный рассвет... 🌅💔</div>
+      <div class="post-image"><img src="img/posts/panelki.jpg" alt=""><span class="overlay-text">панельки на закате<br>мы потеряны навсегда</span></div>
+      <div class="post-actions"><span>❤️ 89</span><span>💬 12</span><span>🔁 5</span></div>
+    </div>
+
+    <div class="wall-post" onclick="openModal('post5')">
+      <div class="post-header"><div class="post-avatar">🎵</div><div><div class="post-author">Скриптонит</div><div class="post-time">2 дня назад</div></div></div>
+      <div class="post-content">"Вечеринка" — это не просто трек. Это состояние.</div>
+      <div class="post-image"><img src="img/posts/skript.jpg" alt=""><span class="overlay-text">«на этой вечеринке<br>все немного пьяны»</span></div>
+      <div class="post-actions"><span>❤️ 234K</span><span>💬 45K</span><span>🔁 67K</span></div>
+    </div>
+  </main>
+
+  <aside>
+    <div class="panel"><div class="panel-title">🎵 Сейчас играет</div><div id="nowPlaying"></div></div>
+    <div class="panel"><div class="panel-title">🔥 Топ треков 2к17</div><div id="trackList"></div></div>
+    <div class="panel"><div class="panel-title">📺 Популярное видео</div>
+      <div class="group" onclick="openModal('video1')"><div class="group-name">Oxxxymiron vs Гнойный</div><div class="group-members">17M · Versus</div></div>
+      <div class="group" onclick="openModal('video2')"><div class="group-name">Гнойный vs Хованский</div><div class="group-members">12M · Versus</div></div>
+      <div class="group" onclick="openModal('video3')"><div class="group-name">Обзор на "Оно" 2017</div><div class="group-members">3.2M · BadComedian</div></div>
+      <div class="group" onclick="openModal('video4')"><div class="group-name">Ривердейл — 1 сезон</div><div class="group-members">рецензия · 890K</div></div>
+    </div>
+    <div class="panel"><div class="panel-title">🎮 Во что играют друзья</div>
+      <div class="group"><div class="group-name">PUBG</div><div class="group-members">12 друзей онлайн</div></div>
+      <div class="group"><div class="group-name">CS:GO</div><div class="group-members">8 друзей онлайн</div></div>
+      <div class="group"><div class="group-name">Dota 2</div><div class="group-members">5 друзей онлайн</div></div>
+      <div class="group"><div class="group-name">GTA V Online</div><div class="group-members">3 друга онлайн</div></div>
+    </div>
+  </aside>
+</div>
+
+<!-- РЕАЛЬНЫЙ АУДИО -->
+<audio id="audio"></audio>
+
+<div class="player">
+  <div class="player-controls"><span onclick="prevTrack()">⏮</span><span id="playBtn" onclick="togglePlay()">▶</span><span onclick="nextTrack()">⏭</span></div>
+  <div class="player-info"><div class="player-track" id="playerTrack">—</div><div class="player-artist" id="playerArtist">выбери трек</div></div>
+  <div class="player-bar" id="playerBar"><div class="player-progress" id="playerProgress"></div></div>
+  <div class="player-time" id="playerTime">0:00 / 0:00</div>
+</div>
+
+<div class="modal" id="modal"><div class="modal-content"><span class="modal-close" onclick="closeModal()">✕</span><div id="modalBody"></div></div></div>
+
+<script>
+/* ==== ТРЕКИ: src = путь к mp3 (положи файлы в music/) ==== */
+const tracks = [
+  { name:'Вечеринка',      artist:'Скриптонит',          src:'music/track0.mp3' },
+  { name:'I Got Love',     artist:'Miyagi & Эндшпиль',   src:'music/track1.mp3' },
+ <!-- { name:'Розовое вино',   artist:'Элджей & Feduk',      src:'music/track2.mp3' }, -->
+  { name:'Бургер',         artist:'Face',                src:'music/track3.mp3' },
+  { name:'Black Siemens',  artist:'Pharaoh',             src:'music/track4.mp3' },
+ <!-- { name:'5 минут назад',  artist:'Boulevard Depo,Pharaoh',     src:'music/track5.mp3' },-->
+  { name:'Bandana',        artist:'Big Baby Tape, Kizaru',      src:'music/track6.mp3' },
+  { name:'Тело',           artist:'ЛСП',                  src:'music/track7.mp3' }
+];
+
+const audio = document.getElementById('audio');
+let current = -1, isPlaying = false;
+
+function fmt(s){ if(!isFinite(s)) return '0:00'; s=Math.floor(s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+function renderTracks(){
+  document.getElementById('trackList').innerHTML = tracks.map((t,i)=>`
+    <div class="track ${i===current?'playing':''}" onclick="playTrack(${i})">
+      <div class="track-play">${i===current&&isPlaying?'❚❚':'▶'}</div>
+      <div class="track-info"><div class="track-name">${t.name}</div><div class="track-artist">${t.artist}</div></div>
+      <div class="track-duration">${i===current?fmt(audio.duration):'—'}</div>
+    </div>`).join('');
+  const np = document.getElementById('nowPlaying');
+  np.innerHTML = current<0 ? '<div style="font-size:12px;color:var(--text-dim);font-style:italic">Нажми на трек справа ↓</div>'
+    : `<div class="track playing"><div class="track-play">${isPlaying?'❚❚':'▶'}</div><div class="track-info"><div class="track-name">${tracks[current].name}</div><div class="track-artist">${tracks[current].artist}</div></div></div>`;
+}
+
+function playTrack(i){
+  current = i; isPlaying = true;
+  audio.src = tracks[i].src;
+  audio.play().catch(()=>{ console.warn('Не найден файл:', tracks[i].src); document.getElementById('playerArtist').textContent='⚠ файл '+tracks[i].src+' не найден'; });
+  document.getElementById('playerTrack').textContent = tracks[i].name;
+  document.getElementById('playerArtist').textContent = tracks[i].artist;
+  document.getElementById('playBtn').textContent = '❚❚';
+  renderTracks();
+}
+function togglePlay(){
+  if(current<0){ playTrack(0); return; }
+  if(isPlaying){ audio.pause(); } else { audio.play(); }
+  isPlaying = !isPlaying;
+  document.getElementById('playBtn').textContent = isPlaying?'❚❚':'▶';
+  renderTracks();
+}
+function nextTrack(){ playTrack((current+1)%tracks.length); }
+function prevTrack(){ playTrack((current-1+tracks.length)%tracks.length); }
+
+audio.addEventListener('timeupdate', ()=>{
+  if(!audio.duration) return;
+  document.getElementById('playerProgress').style.width = (audio.currentTime/audio.duration*100)+'%';
+  document.getElementById('playerTime').textContent = fmt(audio.currentTime)+' / '+fmt(audio.duration);
+});
+audio.addEventListener('ended', nextTrack);
+audio.addEventListener('loadedmetadata', renderTracks);
+document.getElementById('playerBar').addEventListener('click', e=>{
+  if(!audio.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  audio.currentTime = ((e.clientX-r.left)/r.width)*audio.duration;
+});
+
+/* ==== МОДАЛКИ (текст про вайб 2к17) ==== */
+const modalContent = {
+  avatar:{title:'🖤 Данил Теневой',text:`<p><b>О себе:</b> живу в твери, учусь в 42 школе. люблю рэп, катки в пабг и гулять по ночам. не пишу первой.</p><p><b>Интересы:</b> Скриптонит, Pharaoh, Ривердейл, тёмные переулки, закаты над панельками, худи оверсайз, чокеры.</p><div><span class="tag">#2к17</span><span class="tag">#эстетика</span><span class="tag">#тень</span><span class="tag">#пабг</span></div>`},
+  friend1:{title:'😎 Макс',text:`<p><b>Статус:</b> "катаю на скейте, живу на районе"</p><p>Лучший друг. Thrasher и Nike Air Max. Играет в CS:GO лучше всех в классе.</p><div><span class="tag">#скейтер</span><span class="tag">#thrasher</span></div>`},
+  friend2:{title:'🖤 Катя',text:`<p><b>Статус:</b> "боюсь стать лишней..."</p><p>Та самая девочка с грустными постами про панельки. Фотографирует на плёнку, слушает Pharaoh.</p><div><span class="tag">#эстетика</span><span class="tag">#плёнка</span></div>`},
+  friend3:{title:'🔥 Димон',text:`<p><b>Статус:</b> "топ-1 в PUBG, не беспокоить"</p><p>47 побед в этом месяце. Токсичит в скваде.</p><div><span class="tag">#пабг</span><span class="tag">#топ1</span></div>`},
+  friend4:{title:'💀 Лёха',text:`<p><b>Статус:</b> "слушаю СД и не парюсь"</p><p>Был на концерте Скриптонита в Питере.</p><div><span class="tag">#рэп</span><span class="tag">#баттлы</span></div>`},
+  friend5:{title:'🌿 Настя',text:`<p><b>Статус:</b> "Ривердейл — моя жизнь"</p><p>Рисует фанарт по Джугхеду. Пересматривает 3-й раз.</p><div><span class="tag">#ривердейл</span><span class="tag">#jughead</span></div>`},
+  friend6:{title:'⚡ Саня',text:`<p><b>Статус:</b> "BadComedian — бог"</p><p>Снял 47 видео, 12 просмотров в среднем. Не сдаётся.</p><div><span class="tag">#youtube</span><span class="tag">#блогер</span></div>`},
+  group1:{title:'MDK',text:`<p>Главный юмористический паблик 2017. Мемы, сарказм, чёрный юмор.</p><div><span class="tag">#мемы</span><span class="tag">#юмор</span></div>`},
+  group2:{title:'Орлёнок',text:`<p>Грустные цитаты и тёмные фото. Отсюда брали картинки с панельками на закате.</p><div><span class="tag">#грусть</span><span class="tag">#цитаты</span></div>`},
+  group3:{title:'2к17 эстетика',text:`<p>Худи, скейты, закаты, неон, VHS, Thrasher, Adidas.</p><div><span class="tag">#2к17</span><span class="tag">#вайб</span></div>`},
+  group4:{title:'Рэп цитаты',text:`<p>Цитаты из Скриптонита, Мирона, СД, kizaru.</p><div><span class="tag">#рэп</span></div>`},
+  group5:{title:'PUBG Мемы',text:`<p>"Winner winner chicken dinner", лут, зоны, читеры.</p><div><span class="tag">#pubg</span></div>`},
+  post1:{title:'🎤 Oxxxy vs Гнойный',text:`<p><b>17.07.2017</b> — день, изменивший русский рэп. 17M просмотров за неделю.</p><div><span class="tag">#versus</span><span class="tag">#легенда</span></div>`},
+  post2:{title:'🎮 PUBG',text:`<p>Вышел 23.03.2017 и захватил всё. Играли каждый день после школы.</p><div><span class="tag">#pubg</span></div>`},
+  post3:{title:'🎬 BadComedian',text:`<p>Главный кинокритик рунета. Обзоры на "Последнего богатыря", "Защитников".</p><div><span class="tag">#badcomedian</span></div>`},
+  post4:{title:'🖤 Панельки на закате',text:`<p>Главная эстетика 2к17. Фиолетово-розовый закат, грустные подписи.</p><div><span class="tag">#панельки</span><span class="tag">#2к17</span></div>`},
+  post5:{title:'🎵 Скриптонит',text:`<p>Альбом "Уроборос" разорвал всё. "Вечеринка" — состояние.</p><div><span class="tag">#скриптонит</span></div>`},
+  video1:{title:'🎤 Versus: Oxxxy vs Гнойный',text:`<p>Самый легендарный баттл. Гнойный разнёс по всем фронтам.</p><div><span class="tag">#versus</span></div>`},
+  video2:{title:'🎤 Гнойный vs Хованский',text:`<p>Продолжение триумфа Гнойного.</p><div><span class="tag">#versus</span></div>`},
+  video3:{title:'🎬 Обзор "Оно"',text:`<p>Пеннивайз — мем года.</p><div><span class="tag">#оно</span></div>`},
+  video4:{title:'📺 Ривердейл',text:`<p>Смотрели все. Каждый четверг — новая серия.</p><div><span class="tag">#ривердейл</span></div>`}
+};
+function openModal(k){ const d=modalContent[k]; if(!d) return; document.getElementById('modalBody').innerHTML=`<h2>${d.title}</h2>${d.text}`; document.getElementById('modal').classList.add('active'); }
+function closeModal(){ document.getElementById('modal').classList.remove('active'); }
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+renderTracks();
+</script>
+</body>
+</html>
